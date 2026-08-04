@@ -36,6 +36,8 @@ type ImageMetadata struct {
 	XResolution      float64 `json:"x_resolution,omitempty"`
 	YResolution      float64 `json:"y_resolution,omitempty"`
 	ResolutionUnit   string  `json:"resolution_unit,omitempty"`
+	ResolutionSource string  `json:"resolution_source,omitempty"` // metadata group the resolution came from
+	DPI              float64 `json:"dpi,omitempty"`               // resolution normalised to dots per inch
 	ImageDescription string  `json:"image_description,omitempty"`
 	UserComment      string  `json:"user_comment,omitempty"`
 
@@ -381,13 +383,7 @@ func parseCommonFields(metadata *ImageMetadata, data map[string]any) {
 	if orientation := getInt("EXIF:Orientation"); orientation > 0 {
 		metadata.Orientation = orientation
 	}
-	if xRes := getFloat("EXIF:XResolution"); xRes > 0 {
-		metadata.XResolution = xRes
-	}
-	if yRes := getFloat("EXIF:YResolution"); yRes > 0 {
-		metadata.YResolution = yRes
-	}
-	metadata.ResolutionUnit = getString("EXIF:ResolutionUnit")
+	parseResolution(metadata, data)
 
 	// Camera Information
 	metadata.CameraMake = getString("EXIF:Make")
